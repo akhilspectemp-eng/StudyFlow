@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StudyFlow | Precision Study Management</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            /* Focus & Clarity Theme (Teal) */
+            --primary: #0d9488; /* Teal 600 */
+            --primary-hover: #0f766e; /* Teal 700 */
+            --bg: #f0fdfa;
+            --card-bg: rgba(255, 255, 255, 0.9); /* Slightly frosted paper look */
+            --text-main: #134e4a; /* Teal 900 */
+            --text-muted: #64748b; /* Slate 500 */
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: rgba(255, 255, 255, 0.6);
+            --radius: 1.5rem;
+            --ring-circumference: 880; 
+            --input-bg: rgba(255,255,255,0.7);
+            --input-focus-bg: white;
+            --shadow-color: rgba(13, 148, 136, 0.25);
+        }
+
+        /* Dark Mode Overrides - Deep Sea Focus */
+        body.dark-mode {
+            --bg: #0f172a; /* Slate 900 */
+            --card-bg: rgba(15, 23, 42, 0.85);
+            --text-main: #f0fdfa; /* Teal 50 */
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --primary: #2dd4bf; /* Teal 400 */
+            --primary-hover: #14b8a6; /* Teal 500 */
+            --input-bg: rgba(30, 41, 59, 0.5);
+            --input-focus-bg: rgba(30, 41, 59, 0.8);
+            --shadow-color: rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            /* Calm Flow (Light Mode) */
+            background-color: #e0f2fe;
+            background-image: linear-gradient(120deg, #e0f2fe 0%, #f0fdfa 100%);
+            position: relative;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+            transition: background 0.5s ease, color 0.3s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(13, 148, 136, 0.05) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body.dark-mode {
+            /* Deep Sea (Dark Mode) */
+            background-color: #020617;
+            background-image: linear-gradient(to bottom right, #020617, #111827, #0f172a);
+        }
+        
+        body.dark-mode::before {
+            background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+        }
+
+        body.focus-mode {
+            background-image: none;
+            background-color: #020617;
+        }
+        
+        body.focus-mode::before { opacity: 0.1; }
+        
+        body.focus-mode .container {
+            background: rgba(15, 23, 42, 0.95);
+            border-color: rgba(255,255,255,0.05);
+            color: #f1f5f9;
+            box-shadow: 0 0 0 100vmax rgba(0,0,0,0.9);
+        }
+
+        body.focus-mode h1, body.focus-mode .timer-val { color: #f1f5f9; }
+        body.focus-mode .subtitle, body.focus-mode .stat-item span { color: #94a3b8; }
+        body.focus-mode .btn-outline { background: transparent; border-color: #334155; color: #cbd5e1; }
+
+        /* Branding Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--text-main); 
+            text-shadow: none;
+            letter-spacing: -0.025em;
+        }
+
+        body.dark-mode .logo, body.focus-mode .logo { color: white; }
+
+        .sound-toggle {
+            background: rgba(255,255,255,0.3);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        body.dark-mode .sound-toggle {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 480px;
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -5px rgba(0, 0, 0, 0.01);
+            border: 1px solid var(--border);
+            position: relative;
+            z-index: 5;
+            transition: background 0.5s ease, border-color 0.5s ease, transform 0.3s ease;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .step { display: none; }
+        .step.active {
+            display: block;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Progress Bar */
+        .session-nav { margin-bottom: 2rem; }
+        .progress-container {
+            width: 100%; height: 6px;
+            background: rgba(13, 148, 136, 0.1);
+            border-radius: 100px; overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #14b8a6);
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            will-change: width;
+        }
+
+        /* Timeline */
+        .timeline-preview {
+            display: flex; gap: 4px; height: 12px; width: 100%;
+            margin-bottom: 1.5rem; border-radius: 6px; overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .timeline-segment {
+            background: var(--primary); opacity: 0.3; transition: opacity 0.3s;
+        }
+        .timeline-segment:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+        .timeline-segment:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+        /* Form Elements */
+        .form-group { margin-bottom: 1.5rem; }
+        label {
+            display: block; font-size: 0.8rem; font-weight: 700;
+            margin-bottom: 0.6rem; color: var(--text-main);
+            text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.9;
+        }
+        input {
+            width: 100%; padding: 1rem;
+            border: 1.5px solid rgba(13, 148, 136, 0.1); border-radius: 0.75rem;
+            font-size: 1rem; transition: all 0.2s;
+            background: var(--input-bg); color: var(--text-main);
+            backdrop-filter: blur(5px);
+        }
+        body.dark-mode input { border-color: rgba(255,255,255,0.1); }
+        input:focus {
+            outline: none; border-color: var(--primary);
+            background: var(--input-focus-bg);
+            box-shadow: 0 0 0 4px var(--shadow-color);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 1rem; margin-top: 1.5rem;
+        }
+        .full-btn { grid-column: span 2; }
+        button {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 1rem; border: none; border-radius: 0.8rem;
+            font-weight: 600; cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95rem; user-select: none;
+        }
+        button:active { transform: scale(0.96); }
+        .btn-primary { 
+            background: var(--primary); color: white; 
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+        .btn-primary:hover:not(:disabled) { 
+            background: var(--primary-hover); 
+            box-shadow: 0 8px 20px var(--shadow-color); transform: translateY(-1px); 
+        }
+        .btn-primary:disabled { 
+            background: rgba(128,128,128,0.2); color: var(--text-muted); 
+            cursor: not-allowed; box-shadow: none; transform: none; 
+        }
+        .btn-outline { background: transparent; border: 1.5px solid rgba(100, 116, 139, 0.3); color: var(--text-muted); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: rgba(13, 148, 136, 0.05); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-small-text { font-size: 0.85rem; }
+
+        /* Timer UI */
+        .timer-wrapper {
+            position: relative;
+            width: 280px; height: 280px; margin: 2rem auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .timer-ring {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; transform: rotate(-90deg);
+        }
+        .timer-ring circle {
+            fill: none; stroke-width: 8; stroke-linecap: round;
+        }
+        .ring-bg { stroke: var(--text-muted); opacity: 0.15; }
+        .ring-progress {
+            stroke: var(--primary);
+            stroke-dasharray: var(--ring-circumference);
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1s linear, stroke 0.5s ease;
+            will-change: stroke-dashoffset;
+        }
+        .timer-display { text-align: center; z-index: 2; }
+        .timer-val {
+            font-size: 3.5rem; font-weight: 800;
+            font-variant-numeric: tabular-nums; color: var(--text-main);
+            line-height: 1; letter-spacing: -0.05em; transition: color 0.3s;
+        }
+        .timer-warning .ring-progress { stroke: var(--warning); }
+        .timer-warning .timer-val { color: var(--warning); }
+        .timer-danger .ring-progress { stroke: var(--danger); }
+        .timer-danger .timer-val { color: var(--danger); animation: subtlePulse 1.5s infinite; }
+        @keyframes subtlePulse {
+            0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; }
+        }
+        .haptic-pop { animation: popScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popScale { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .question-badge {
+            display: inline-block; background: rgba(13, 148, 136, 0.1);
+            color: var(--primary); padding: 4px 12px; border-radius: 100px;
+            font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem; text-transform: uppercase;
+        }
+        .question-label {
+            font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem;
+            display: block; max-width: 200px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+            margin-top: 1rem; background: rgba(13, 148, 136, 0.04);
+            padding: 1.25rem; border-radius: 1rem; border: 1px solid rgba(13, 148, 136, 0.05);
+        }
+        body.dark-mode .stats-grid { 
+            background: rgba(255, 255, 255, 0.03); 
+            border-color: rgba(255,255,255,0.05); 
+        }
+        .stat-item span {
+            display: block; font-size: 0.7rem; color: var(--text-muted);
+            text-transform: uppercase; font-weight: 700; margin-bottom: 4px;
+        }
+        .stat-item strong { font-size: 1.25rem; font-weight: 800; }
+
+        #title-inputs-container {
+            max-height: 250px; overflow-y: auto; margin-bottom: 1rem; padding-right: 8px;
+        }
+        #title-inputs-container::-webkit-scrollbar { width: 5px; }
+        #title-inputs-container::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+        .alert-active { animation: pulse-red 2s infinite ease-in-out; }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+
+        #toast-container {
+            position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; pointer-events: none; width: max-content;
+        }
+        .toast {
+            background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(10px); color: white;
+            padding: 0.75rem 1.5rem; border-radius: 100px; font-size: 0.85rem; font-weight: 500;
+            margin-bottom: 10px; opacity: 0; transform: translateY(-20px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .hidden { display: none !important; }
+
+        footer {
+            margin-top: 2rem; color: var(--text-muted); text-shadow: none;
+            font-size: 0.8rem; text-align: center; opacity: 0.8; font-weight: 500;
+        }
+        body.dark-mode footer, body.focus-mode footer { color: white; opacity: 0.6; }
+
+        .tooltip {
+            font-size: 0.75rem; color: var(--danger); margin-top: 0.5rem;
+            background: rgba(244, 63, 94, 0.1); padding: 8px; border-radius: 6px;
+            font-weight: 600; text-align: center;
+        }
+        .icon { width: 1.25em; height: 1.25em; fill: currentColor; }
+
+        /* --- MOBILE OPTIMIZATION --- */
+        @media (max-width: 480px) {
+            body { 
+                padding: 16px; 
+                justify-content: flex-start; /* Prevent centering clipping content */
+            }
+            header {
+                padding: 1rem 1.25rem;
+                background: linear-gradient(to bottom, rgba(224, 242, 254, 0.8), transparent);
+            }
+            body.dark-mode header {
+                 background: linear-gradient(to bottom, rgba(2, 6, 23, 0.8), transparent);
+            }
+            .container { 
+                padding: 1.75rem 1.5rem; 
+                margin-top: 4.5rem; /* Space for header */
+                margin-bottom: 2rem;
+            }
+            h1 { font-size: 1.5rem; }
+            .subtitle { font-size: 0.85rem; margin-bottom: 1.5rem; }
+            
+            /* Compact Timer */
+            .timer-wrapper { 
+                width: 230px; 
+                height: 230px; 
+                margin: 1.5rem auto; 
+            }
+            .timer-val { font-size: 3rem; }
+            
+            /* Stacked Buttons on very small screens or just tighter grid */
+            .btn-group { gap: 0.75rem; margin-top: 1.25rem; }
+            button { padding: 0.875rem; font-size: 0.9rem; }
+            
+            /* Adjust inputs */
+            input { padding: 0.875rem; }
+            
+            /* Floating Action Button Adjustment */
+            .theme-toggle { width: 44px; height: 44px; bottom: 20px; right: 20px; }
+        }
+
+        /* Landscape Mobile optimization */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body { padding: 10px; }
+            .container { margin-top: 60px; padding: 1.5rem; }
+            .timer-wrapper { width: 180px; height: 180px; margin: 0.5rem auto; }
+            .timer-val { font-size: 2.25rem; }
+            .btn-group { margin-top: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+            StudyFlow
+        </div>
+        <button class="sound-toggle" id="sound-toggle-btn" onclick="toggleMute()" title="Toggle Sound">
+            <!-- Icon set via JS -->
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93L4.93 19.07M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+    </header>
+
+    <div id="toast-container"></div>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark Mode">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+    </button>
+
+    <div class="container" id="app-container">
+        
+        <!-- Step 0: Resume Choice -->
+        <div id="step-resume" class="step">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">An active study session was found. How would you like to proceed?</p>
+            <div class="btn-group">
+                <button class="btn-outline" onclick="resetApp()">Start New</button>
+                <button class="btn-primary" onclick="resumeSession()">Resume Session</button>
+            </div>
+        </div>
+
+        <!-- Step 1: Initial Config -->
+        <div id="step-config" class="step active">
+            <h1>Configure Session</h1>
+            <p class="subtitle">Set your goals and time limit to begin.</p>
+            <div class="form-group">
+                <label>Number of Tasks</label>
+                <input type="number" id="total-questions" min="1" placeholder="e.g. 5">
+            </div>
+            <div class="form-group">
+                <label>Total Duration (Minutes)</label>
+                <input type="number" id="total-time" min="1" placeholder="e.g. 45">
+            </div>
+            <button class="btn-primary full-btn" onclick="validateInitialConfig()">
+                Continue
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <!-- Step 2: Confirmation -->
+        <div id="step-confirm" class="step">
+            <h1>Personalize</h1>
+            <p class="subtitle">Would you like to name your study topics for better tracking?</p>
+            <div class="btn-group">
+                <button class="btn-outline" onclick="skipNaming()">Auto-label</button>
+                <button class="btn-primary" onclick="showNaming()">Name Topics</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Title Entry -->
+        <div id="step-titles" class="step">
+            <h1>Task Names</h1>
+            <p class="subtitle">Enter a title for each portion of your study block.</p>
+            <div id="title-inputs-container"></div>
+            <button class="btn-primary full-btn" onclick="saveTitles()">Initialize Plan</button>
+        </div>
+
+        <!-- Step 4: Summary & Start -->
+        <div id="step-summary" class="step">
+            <h1>Strategy Ready</h1>
+            <p class="subtitle">We've optimized your time distribution for maximum efficiency.</p>
+            
+            <label>Session Timeline</label>
+            <div class="timeline-preview" id="timeline-preview">
+                <!-- JS Generated -->
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span>Total Tasks</span>
+                    <strong id="summary-q-count">0</strong>
+                </div>
+                <div class="stat-item">
+                    <span>Avg. Focus Time</span>
+                    <strong id="summary-time-per">0 min</strong>
+                </div>
+            </div>
+            <button class="btn-primary full-btn" style="margin-top: 2rem;" onclick="startSession()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Begin Session
+            </button>
+        </div>
+
+        <!-- Step 5: Active Timer -->
+        <div id="step-timer" class="step">
+            <div class="session-nav">
+                <div class="progress-container">
+                    <div id="session-progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="timer-wrapper">
+                <svg class="timer-ring" viewBox="0 0 300 300">
+                    <circle class="ring-bg" cx="150" cy="150" r="140"></circle>
+                    <circle id="ring-progress-el" class="ring-progress" cx="150" cy="150" r="140"></circle>
+                </svg>
+                
+                <div class="timer-display">
+                    <div id="current-q-progress" class="question-badge">Task 1 of 10</div>
+                    <span id="current-q-title" class="question-label">Loading...</span>
+                    <div id="main-timer" class="timer-val">00:00</div>
+                </div>
+            </div>
+
+            <div id="timer-actions" class="btn-group">
+                <button class="btn-primary" id="pause-btn" onclick="togglePause()">
+                    <svg id="pause-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    Pause
+                </button>
+                <button id="done-early-btn" class="btn-outline btn-small-text" onclick="finishQuestion()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M20 6L9 17l-5-5"/></svg>
+                    Done, Move On
+                </button>
+            </div>
+
+            <!-- Expiry Actions -->
+            <div id="expiry-actions" class="btn-group hidden">
+                <div style="display: flex; flex-direction: column; grid-column: 1">
+                    <button class="btn-success" id="extend-btn" onclick="handleExtend()">
+                        +5 Mins
+                    </button>
+                    <div id="extend-error" class="tooltip hidden">Insufficient future time buffer.</div>
+                </div>
+                <button class="btn-primary" id="next-btn" onclick="nextQuestion()" style="grid-column: 2">
+                    Next Task
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 6: Completion -->
+        <div id="step-finished" class="step">
+            <h1 style="color: var(--success)">Session Complete</h1>
+            <p class="subtitle">Great focus! Here is your session summary.</p>
+            
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span>Total Focused Time</span>
+                    <strong id="final-total-time">0 min</strong>
+                </div>
+                <div class="stat-item">
+                    <span>Tasks Completed</span>
+                    <strong id="final-tasks-count">0</strong>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔥</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Consistency is the key to mastery.</p>
+            </div>
+            
+            <button class="btn-primary full-btn" style="margin-top: 2rem;" onclick="resetApp()">Start New Session</button>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2024 StudyFlow • Precision Productivity
+    </footer>
+
+    <script>
+        // Constants
+        const MIN_SECONDS_PER_Q = 30;
+        const EXTEND_SECONDS = 300; 
+        const RING_CIRCUMFERENCE = 880; // 2 * PI * 140
+
+        // State
+        let config = { totalQuestions: 0, totalMinutes: 0, questions: [], isInitialized: false };
+        let currentIdx = 0;
+        let timerInterval = null;
+        let isPaused = false;
+        let isMuted = false;
+        let audioCtx = null;
+        let isDarkMode = false;
+        let wakeLock = null;
+
+        // --- Wake Lock API (Mobile Optimization) ---
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => {
+                        // console.log('Wake Lock Released');
+                    });
+                }
+            } catch (err) {
+                console.log(`${err.name}, ${err.message}`);
+            }
+        }
+
+        async function releaseWakeLock() {
+            if (wakeLock !== null) {
+                await wakeLock.release();
+                wakeLock = null;
+            }
+        }
+
+        // --- Theme Logic ---
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('studyflow_theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                isDarkMode = true;
+            }
+            updateThemeIcon();
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('studyflow_theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('studyflow_theme', 'light');
+            }
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (isDarkMode) {
+                // Sun Icon
+                btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+            } else {
+                // Moon Icon
+                btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+            }
+        }
+
+        // --- Sound Logic ---
+        function toggleMute() {
+            isMuted = !isMuted;
+            updateSoundIcon();
+        }
+
+        function updateSoundIcon() {
+            const btn = document.getElementById('sound-toggle-btn');
+            if (isMuted) {
+                btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+            } else {
+                btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+            }
+        }
+        
+        // --- Persistence ---
+        function saveState() {
+            localStorage.setItem('studyflow_session', JSON.stringify({ config, currentIdx, isPaused, lastSaved: Date.now() }));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('studyflow_session');
+            if (!saved) return false;
+            const state = JSON.parse(saved);
+            config = state.config;
+            currentIdx = state.currentIdx;
+            isPaused = state.isPaused;
+            return true;
+        }
+
+        function resetApp() {
+            // Stop logic
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            stopAlarmLoop();
+            releaseWakeLock();
+
+            // Clear state
+            localStorage.removeItem('studyflow_session');
+            config = { totalQuestions: 0, totalMinutes: 0, questions: [], isInitialized: false };
+            currentIdx = 0;
+            isPaused = false;
+
+            // Clear inputs
+            document.getElementById('total-questions').value = '';
+            document.getElementById('total-time').value = '';
+            document.getElementById('title-inputs-container').innerHTML = '';
+            
+            // Reset UI states
+            document.body.classList.remove('focus-mode');
+            document.getElementById('app-container').classList.remove('alert-active');
+            
+            // Reset Timer Step UI states
+            document.getElementById('timer-actions').classList.remove('hidden');
+            document.getElementById('expiry-actions').classList.add('hidden');
+            
+            // Reset Pause Button
+            const pauseBtn = document.getElementById('pause-btn');
+            if (pauseBtn) {
+                pauseBtn.innerHTML = `<svg id="pause-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pause`;
+            }
+
+            // Go to start
+            showStep('step-config');
+        }
+
+        // --- Visibility / Drift Correction logic ---
+        // If user minimizes app, setInterval might drift. We can just reload state or rely on Wake Lock.
+        // For simplicity in this version, we rely on Wake Lock to keep the timer active.
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible' && !isPaused && timerInterval) {
+                 requestWakeLock();
+            }
+        });
+
+        window.onload = () => { 
+            loadTheme(); // Init theme
+            updateSoundIcon(); // Init sound icon
+            if (loadState()) showStep('step-resume'); 
+        };
+
+        function resumeSession() {
+            if (currentIdx >= config.totalQuestions) {
+                showStep('step-finished');
+            } else {
+                startSession(true); // resume flag
+            }
+        }
+
+        function showMessage(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+        }
+
+        function playAlarm() {
+            if (isMuted) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                const t = audioCtx.currentTime;
+
+                // Helper to create a beep tone
+                const createBeep = (startTime) => {
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    
+                    oscillator.type = 'sine'; // Classic sine wave (softer than sawtooth)
+                    oscillator.frequency.setValueAtTime(880, startTime); // A5 note (Standard beep pitch)
+                    
+                    // Simple Envelope: fast attack, quick decay
+                    gainNode.gain.setValueAtTime(0, startTime);
+                    gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.05);
+                    gainNode.gain.linearRampToValueAtTime(0, startTime + 0.2);
+                    
+                    oscillator.connect(gainNode); 
+                    gainNode.connect(audioCtx.destination);
+                    
+                    oscillator.start(startTime); 
+                    oscillator.stop(startTime + 0.25);
+                };
+
+                // Double beep pattern: Beep... Beep...
+                createBeep(t);
+                createBeep(t + 0.3); // Second beep 300ms later
+
+            } catch (e) {}
+        }
+
+        let alarmInterval = null;
+        function startAlarmLoop() {
+            triggerHaptic();
+            document.getElementById('app-container').classList.add('alert-active');
+            playAlarm();
+            alarmInterval = setInterval(playAlarm, 1500);
+            releaseWakeLock(); // Let screen sleep if they ignore alarm? Or keep it? Usually keep it on alarm.
+        }
+
+        function stopAlarmLoop() {
+            document.getElementById('app-container').classList.remove('alert-active');
+            if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+        }
+
+        // --- Visual Haptics ---
+        function triggerHaptic() {
+            if (navigator.vibrate) navigator.vibrate(50); // Real haptic for mobile
+            const container = document.getElementById('app-container');
+            container.classList.remove('haptic-pop');
+            void container.offsetWidth; // trigger reflow
+            container.classList.add('haptic-pop');
+        }
+
+        // --- Core Logic ---
+        function showStep(stepId) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+
+        function validateInitialConfig() {
+            const q = parseInt(document.getElementById('total-questions').value);
+            const t = parseInt(document.getElementById('total-time').value);
+            if (q > 0 && t > 0) { config.totalQuestions = q; config.totalMinutes = t; showStep('step-confirm'); }
+            else alert("Please enter valid positive numbers.");
+        }
+
+        function distributeInitialTime() {
+            const totalSeconds = config.totalMinutes * 60;
+            const baseSeconds = Math.floor(totalSeconds / config.totalQuestions);
+            const remainder = totalSeconds % config.totalQuestions;
+            for (let i = 0; i < config.totalQuestions; i++) {
+                const extra = i < remainder ? 1 : 0;
+                const duration = baseSeconds + extra;
+                config.questions[i].secondsRemaining = duration;
+                config.questions[i].initialDuration = duration; // Store for ring calc
+            }
+            config.isInitialized = true; saveState();
+        }
+
+        function skipNaming() {
+            config.questions = [];
+            for (let i = 1; i <= config.totalQuestions; i++) config.questions.push({ title: `Task ${i}`, secondsRemaining: 0 });
+            distributeInitialTime(); prepareSummary();
+        }
+
+        function showNaming() {
+            const container = document.getElementById('title-inputs-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= config.totalQuestions; i++) {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.innerHTML = `<label>Task ${i} Name</label><input type="text" class="q-title-input" placeholder="e.g. Calculus Review">`;
+                container.appendChild(div);
+            }
+            showStep('step-titles');
+        }
+
+        function saveTitles() {
+            config.questions = [];
+            document.querySelectorAll('.q-title-input').forEach((input, idx) => {
+                config.questions.push({ title: input.value || `Task ${idx + 1}`, secondsRemaining: 0 });
+            });
+            distributeInitialTime(); prepareSummary();
+        }
+
+        function prepareSummary() {
+            document.getElementById('summary-q-count').innerText = config.totalQuestions;
+            document.getElementById('summary-time-per').innerText = `${(config.totalMinutes / config.totalQuestions).toFixed(1)} min/task`;
+            
+            // Build Timeline Preview
+            const timelineEl = document.getElementById('timeline-preview');
+            timelineEl.innerHTML = '';
+            config.questions.forEach(q => {
+                const seg = document.createElement('div');
+                seg.className = 'timeline-segment';
+                seg.style.flex = q.secondsRemaining;
+                timelineEl.appendChild(seg);
+            });
+
+            showStep('step-summary');
+        }
+
+        function startSession(isResume = false) { 
+            showStep('step-timer'); 
+            document.body.classList.add('focus-mode');
+            requestWakeLock();
+            
+            // Audio Context Fix: Resume or Init
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+
+            updateUI(); 
+            startTimer();
+            if (isResume && isPaused) {
+                const btn = document.getElementById('pause-btn');
+                btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Resume`;
+            }
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!isPaused) {
+                    const current = config.questions[currentIdx];
+                    if (current.secondsRemaining > 0) {
+                        current.secondsRemaining--;
+                        updateTimerDisplay();
+                        if (current.secondsRemaining % 5 === 0) saveState();
+                    } else onTimeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const current = config.questions[currentIdx];
+            const mins = Math.floor(current.secondsRemaining / 60);
+            const secs = current.secondsRemaining % 60;
+            document.getElementById('main-timer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+            // Ring Logic
+            const ring = document.getElementById('ring-progress-el');
+            const total = current.initialDuration || 1; 
+            const offset = RING_CIRCUMFERENCE - ((current.secondsRemaining / total) * RING_CIRCUMFERENCE);
+            ring.style.strokeDashoffset = offset;
+
+            // Alive Cues (Color)
+            const wrapper = document.querySelector('.timer-wrapper');
+            const pct = current.secondsRemaining / total;
+            
+            wrapper.classList.remove('timer-warning', 'timer-danger');
+            if (pct < 0.1) wrapper.classList.add('timer-danger');
+            else if (pct < 0.25) wrapper.classList.add('timer-warning');
+        }
+
+        function updateUI() {
+            const current = config.questions[currentIdx];
+            document.getElementById('current-q-progress').innerText = `Task ${currentIdx + 1} of ${config.totalQuestions}`;
+            document.getElementById('current-q-title').innerText = current.title;
+            const prog = ((currentIdx) / config.totalQuestions) * 100;
+            document.getElementById('session-progress-bar').style.width = `${prog}%`;
+            updateTimerDisplay();
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            const btn = document.getElementById('pause-btn');
+            if (isPaused) {
+                btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Resume`;
+                document.body.classList.remove('focus-mode');
+                releaseWakeLock();
+            } else {
+                btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pause`;
+                document.body.classList.add('focus-mode');
+                requestWakeLock();
+            }
+            triggerHaptic();
+            saveState();
+        }
+
+        function onTimeUp() {
+            clearInterval(timerInterval);
+            triggerHaptic();
+            document.getElementById('timer-actions').classList.add('hidden');
+            document.getElementById('expiry-actions').classList.remove('hidden');
+            
+            const remainingQs = config.totalQuestions - (currentIdx + 1);
+            const extendBtn = document.getElementById('extend-btn');
+            const errorTooltip = document.getElementById('extend-error');
+            
+            let buffer = 0;
+            for(let i = currentIdx + 1; i < config.totalQuestions; i++) buffer += Math.max(0, config.questions[i].secondsRemaining - MIN_SECONDS_PER_Q);
+            
+            if (remainingQs === 0 || buffer < EXTEND_SECONDS) { extendBtn.disabled = true; errorTooltip.classList.remove('hidden'); }
+            else { extendBtn.disabled = false; errorTooltip.classList.add('hidden'); }
+            
+            startAlarmLoop();
+        }
+
+        function handleExtend() {
+            stopAlarmLoop();
+            triggerHaptic();
+            let debt = EXTEND_SECONDS;
+            for (let i = currentIdx + 1; i < config.totalQuestions; i++) {
+                const canGive = config.questions[i].secondsRemaining - MIN_SECONDS_PER_Q;
+                const share = Math.min(canGive, Math.ceil(debt / (config.totalQuestions - i)));
+                config.questions[i].secondsRemaining -= share; debt -= share;
+                // Note: We don't change initialDuration of future questions, 
+                // so their rings will just fill up less (or we should update it? 
+                // UX-wise, keeping initialDuration makes the ring jump, let's update it to keep percentage clean)
+                config.questions[i].initialDuration = config.questions[i].secondsRemaining; 
+            }
+            
+            config.questions[currentIdx].secondsRemaining += (EXTEND_SECONDS - debt);
+            // Increase initial duration to keep ring consistent or just let it look like "extra" time?
+            // Let's increase it so the ring adapts to the new total.
+            config.questions[currentIdx].initialDuration += (EXTEND_SECONDS - debt);
+
+            showMessage("Added 5 minutes (Borrowed)");
+            document.getElementById('timer-actions').classList.remove('hidden');
+            document.getElementById('expiry-actions').classList.add('hidden');
+            
+            requestWakeLock(); // Re-request incase it was lost
+            saveState(); startTimer();
+        }
+
+        function finishQuestion() {
+            const saved = config.questions[currentIdx].secondsRemaining;
+            const remainingCount = config.totalQuestions - (currentIdx + 1);
+            if (remainingCount > 0 && saved > 0) {
+                const dist = Math.floor(saved / remainingCount);
+                const rem = saved % remainingCount;
+                for(let i = currentIdx + 1; i < config.totalQuestions; i++) {
+                    const extra = (i - (currentIdx + 1)) < rem ? 1 : 0;
+                    config.questions[i].secondsRemaining += (dist + extra);
+                    config.questions[i].initialDuration += (dist + extra); // Adjust future rings
+                }
+                showMessage("Time redistributed forward");
+            }
+            triggerHaptic();
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            stopAlarmLoop();
+            currentIdx++; saveState();
+            if (currentIdx < config.totalQuestions) {
+                document.getElementById('timer-actions').classList.remove('hidden');
+                document.getElementById('expiry-actions').classList.add('hidden');
+                updateUI(); startTimer();
+                requestWakeLock();
+            } else { 
+                finishSession();
+            }
+        }
+
+        function finishSession() {
+            localStorage.removeItem('studyflow_session');
+            document.body.classList.remove('focus-mode');
+            releaseWakeLock();
+            
+            // Populate Stats
+            document.getElementById('final-total-time').innerText = `${config.totalMinutes} min`;
+            document.getElementById('final-tasks-count').innerText = config.totalQuestions;
+
+            showStep('step-finished');
+            triggerHaptic();
+        }
+    </script>
+</body>
+</html>
